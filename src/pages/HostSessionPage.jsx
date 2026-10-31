@@ -39,7 +39,7 @@ export default function HostSessionPage() {
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const toast = useToast();
 
   const [session, setSession] = useState(null);
   const [questions, setQuestions] = useState([]);
@@ -125,21 +125,28 @@ export default function HostSessionPage() {
     setError('');
     try {
       const result = await updateSessionStatus(id, user?.uid, status);
-      if (!result?.success || !result.session) {
-        const serviceError = new Error(result?.error?.message || 'The session update did not complete. Please retry.');
-        serviceError.code = result?.error?.code;
+      if (!result || typeof result !== 'object' || typeof result.success !== 'boolean') {
+        throw new Error('The session update returned an invalid response. Please retry.');
+      }
+      if (!result.success) {
+        const serviceError = new Error(result.error?.message || 'The session update did not complete. Please retry.');
+        serviceError.code = result.error?.code;
         throw serviceError;
+      }
+      if (!result.session || result.session.id !== id || result.session.status !== status) {
+        throw new Error('The session update was not confirmed. Please retry.');
       }
 
       setSession(result.session);
-      toast.success(status === 'active' ? 'Session reopened for audience responses' : 'Session closed. Voting is paused.');
+      toast.success(status === 'active' ? 'Session reopened for audience responses' : 'Session ended successfully.');
       if (status === 'closed') navigate('/dashboard', { replace: true });
     } catch (actionError) {
       logFirestorePermissionFailure('updateSessionStatus', ['sessions/{sessionId}'], actionError);
-      const msg =
-        actionError?.code === 'permission-denied'
-          ? 'Firestore denied this session update. Confirm you are the survey owner and that firestore.rules are published.'
-          : actionError?.message || 'Could not update the session. Please retry.';
+      const msg = actionError?.code === 'permission-denied'
+        ? 'You do not have permission to end this session. Confirm you are signed in as its owner.'
+        : ['unavailable', 'deadline-exceeded', 'network-request-failed'].includes(actionError?.code)
+        ? 'Could not reach Firestore to update this session. Check your connection and retry.'
+        : actionError?.message || 'Could not update the session. Please retry.';
       setError(msg);
       toast.error(msg);
     } finally {
@@ -353,7 +360,7 @@ export default function HostSessionPage() {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Radio className={`h-4 w-4 ${session.status === 'active' ? 'text-live' : 'text-slate-400'}`} />
-                <span>{session.status === 'active' ? 'Live Cloud Sync' : 'Session Closed'}</span>
+                <span>{session.status === 'active' ? 'Live Cloud Sync' : 'Session Ended'}</span>
               </span>
             </div>
           </div>
