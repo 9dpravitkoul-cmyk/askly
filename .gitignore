@@ -15,6 +15,16 @@ dist-ssr
 .env.local
 .env.*.local
 
+# Firebase Admin credentials and private keys
+*service-account*.json
+*service_account*.json
+*serviceAccount*.json
+*firebase-admin*.json
+firebase-adminsdk-*.json
+*.pem
+*.key
+*.p12
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -25,3 +35,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+ml-service/.venv/
+
+# Generated Askly analysis outputs
+ml-service/datasets/engagement_analysis.csv
+ml-service/datasets/survey_analysis_results.csv
+ml-service/datasets/survey_summary.csv

@@ -18,6 +18,7 @@ const navItems = [
   { id: 'surveys', label: 'My Surveys', icon: FileQuestion },
   { id: 'templates', label: 'Templates', icon: Layers },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+  { id: 'ai-insights', label: 'AI Insights', icon: Sparkles },
   { id: 'profile', label: 'Profile', icon: User },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
